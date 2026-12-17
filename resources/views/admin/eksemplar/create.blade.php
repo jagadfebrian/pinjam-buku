@@ -2,7 +2,7 @@
 @section('judul', 'Tambah Eksemplar')
 @section('konten')
 <x-form-shell eyebrow="Data Eksemplar" judul="Tambah Eksemplar" :kembali="$idBuku ? route('admin.buku.show', $idBuku) : route('admin.eksemplar.index')">
-    <form method="POST" action="{{ route('admin.eksemplar.store') }}">
+    <form method="POST" action="{{ route('admin.eksemplar.store') }}" data-kunci-simpan>
         @csrf
         <div class="mb-3">
             <label class="form-label wajib">Judul Buku</label>
@@ -17,12 +17,12 @@
         <div class="row g-3">
             <div class="col-md-4">
                 <label class="form-label wajib">Jumlah Eksemplar</label>
-                <input type="number" name="jumlah" value="{{ old('jumlah', 1) }}" min="1" max="50" class="form-control @error('jumlah') is-invalid @enderror" required>
+                <input type="number" name="jumlah" value="{{ old('jumlah', 1) }}" min="1" max="50" step="1" class="form-control @error('jumlah') is-invalid @enderror" required>
                 @error('jumlah')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-8">
                 <label class="form-label">Kode Eksemplar</label>
-                <input type="text" name="kode_eksemplar" value="{{ old('kode_eksemplar') }}" maxlength="30" class="form-control @error('kode_eksemplar') is-invalid @enderror" placeholder="Kosongkan = otomatis mulai {{ $kodeBerikutnya }}">
+                <input type="text" name="kode_eksemplar" value="{{ old('kode_eksemplar') }}" maxlength="30" pattern="[A-Za-z0-9\-]+" data-pesan="Kode Eksemplar hanya boleh huruf, angka, dan tanda hubung" class="form-control @error('kode_eksemplar') is-invalid @enderror" placeholder="Kosongkan = otomatis mulai {{ $kodeBerikutnya }}">
                 @error('kode_eksemplar')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
@@ -32,7 +32,7 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label wajib">Kondisi</label>
-                <select name="kondisi" class="form-select">
+                <select name="kondisi" class="form-select" required>
                     @foreach(\App\Models\Eksemplar::KONDISI as $k)
                         <option value="{{ $k }}" @selected(old('kondisi', 'baik') === $k)>{{ ucfirst($k) }}</option>
                     @endforeach

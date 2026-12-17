@@ -2,7 +2,7 @@
 @section('judul', $kategori->exists ? 'Ubah Kategori' : 'Tambah Kategori')
 @section('konten')
 <x-form-shell eyebrow="Data Kategori" :judul="$kategori->exists ? 'Ubah Kategori' : 'Tambah Kategori'" :kembali="route('admin.kategori.index')" lebar="640px">
-    <form method="POST" action="{{ $kategori->exists ? route('admin.kategori.update', $kategori) : route('admin.kategori.store') }}">
+    <form method="POST" action="{{ $kategori->exists ? route('admin.kategori.update', $kategori) : route('admin.kategori.store') }}" data-kunci-simpan>
         @csrf
         @if($kategori->exists) @method('PUT') @endif
         <div class="mb-3">

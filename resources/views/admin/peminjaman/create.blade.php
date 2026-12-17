@@ -3,7 +3,7 @@
 @section('konten')
 <x-page-header eyebrow="Transaksi" judul="Tambah Peminjaman" :kembali="route('admin.peminjaman.index')" />
 
-<form method="POST" action="{{ route('admin.peminjaman.store') }}" id="form-pinjam">
+<form method="POST" action="{{ route('admin.peminjaman.store') }}" id="form-pinjam" data-kunci-simpan>
 @csrf
 <div class="row g-4">
     <div class="col-lg-7">
@@ -44,7 +44,7 @@
 
             <div class="form-actions">
                 <a href="{{ route('admin.peminjaman.index') }}" class="btn btn-light">Batal</a>
-                <button class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i> Simpan Peminjaman</button>
+                <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i> Simpan Peminjaman</button>
             </div>
         </div>
     </div>
@@ -76,6 +76,11 @@
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+    // Tombol Simpan memakai sistem yang sama dengan form lain (app.js: data-kunci-simpan).
+    // Di sini hanya ditambah syarat khusus: anggota boleh meminjam & eksemplar bisa dipinjam.
+    const form = $('form-pinjam');
+    const perbaruiTombol = () => PB.cekKunciSimpan(form);
+
     // Jatuh tempo otomatis = tanggal pinjam + lama pinjam
     function hitungJatuhTempo() {
         const v = $('tanggal_pinjam').value;
@@ -89,47 +94,73 @@
 
     // Info anggota
     async function muatAnggota() {
-        const id = $('id_user').value;
+        const pilih = $('id_user');
+        const id = pilih.value;
         const box = $('info-anggota');
+        pilih.setCustomValidity(id ? 'Info anggota sedang dimuat' : '');
+        perbaruiTombol();
         if (!id) { box.classList.remove('ok', 'gagal'); box.innerHTML = '<div class="fw-bold mb-1">Info anggota</div><div class="text-muted small">Pilih anggota terlebih dahulu.</div>'; return; }
-        const r = await fetch(urlInfo + id, { headers: { 'Accept': 'application/json' } });
-        const d = await r.json();
-        box.innerHTML = `
-            <div class="fw-bold mb-2"><i class="bi bi-person-vcard me-1"></i> Info anggota: ${esc(d.nama)}</div>
-            <div>Pinjaman aktif: <strong>${d.pinjaman_aktif} dari ${d.maks_pinjaman}</strong></div>
-            <div>Pinjaman terlambat: <strong>${d.pinjaman_terlambat}</strong></div>
-            <div>Denda belum lunas: <strong>${esc(d.denda_belum_lunas_teks)}</strong></div>
-            <div class="mt-2"><span class="pill ${d.boleh_meminjam ? 'pill-success' : 'pill-danger'}">Status: ${d.boleh_meminjam ? 'BOLEH MEMINJAM' : 'TIDAK BOLEH MEMINJAM'}</span></div>
-            ${d.alasan.length ? '<ul class="small text-danger mb-0 mt-1 ps-3">' + d.alasan.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>' : ''}`;
-        box.classList.toggle('gagal', !d.boleh_meminjam);
-        box.classList.toggle('ok', d.boleh_meminjam);
+        try {
+            const r = await fetch(urlInfo + id, { headers: { 'Accept': 'application/json' } });
+            const d = await r.json();
+            box.innerHTML = `
+                <div class="fw-bold mb-2"><i class="bi bi-person-vcard me-1"></i> Info anggota: ${esc(d.nama)}</div>
+                <div>Pinjaman aktif: <strong>${d.pinjaman_aktif} dari ${d.maks_pinjaman}</strong></div>
+                <div>Pinjaman terlambat: <strong>${d.pinjaman_terlambat}</strong></div>
+                <div>Denda belum lunas: <strong>${esc(d.denda_belum_lunas_teks)}</strong></div>
+                <div class="mt-2"><span class="pill ${d.boleh_meminjam ? 'pill-success' : 'pill-danger'}">Status: ${d.boleh_meminjam ? 'BOLEH MEMINJAM' : 'TIDAK BOLEH MEMINJAM'}</span></div>
+                ${d.alasan.length ? '<ul class="small text-danger mb-0 mt-1 ps-3">' + d.alasan.map(a => '<li>' + esc(a) + '</li>').join('') + '</ul>' : ''}`;
+            box.classList.toggle('gagal', !d.boleh_meminjam);
+            box.classList.toggle('ok', d.boleh_meminjam);
+            pilih.setCustomValidity(d.boleh_meminjam ? '' : 'Anggota ini tidak boleh meminjam');
+        } catch (err) {
+            pilih.setCustomValidity('Info anggota gagal dimuat, pilih ulang anggotanya');
+        }
+        perbaruiTombol();
     }
     $('id_user').addEventListener('change', muatAnggota);
-    if ($('id_user').value) muatAnggota();
 
     // Cek kode eksemplar (barcode scanner bekerja seperti keyboard + Enter)
     async function cekEksemplar() {
-        const kode = $('kode_eksemplar').value.trim();
+        const input = $('kode_eksemplar');
+        const kode = input.value.trim();
         const box = $('info-eksemplar');
-        if (!kode) return;
-        const r = await fetch(urlCek + '?kode=' + encodeURIComponent(kode), { headers: { 'Accept': 'application/json' } });
-        const d = await r.json();
-        box.classList.remove('d-none', 'ok', 'gagal');
-        if (!d.ditemukan) {
-            box.classList.add('gagal');
-            box.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle"></i> ' + esc(d.pesan) + '</span>';
-            return;
+        if (!kode) { input.setCustomValidity(''); perbaruiTombol(); return; }
+        input.setCustomValidity('Kode eksemplar sedang dicek');
+        perbaruiTombol();
+        try {
+            const r = await fetch(urlCek + '?kode=' + encodeURIComponent(kode), { headers: { 'Accept': 'application/json' } });
+            const d = await r.json();
+            box.classList.remove('d-none', 'ok', 'gagal');
+            if (!d.ditemukan) {
+                box.classList.add('gagal');
+                box.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle"></i> ' + esc(d.pesan) + '</span>';
+                input.setCustomValidity('Kode eksemplar tidak ditemukan');
+            } else {
+                box.classList.add(d.bisa_dipinjam ? 'ok' : 'gagal');
+                box.innerHTML = `<div class="fw-bold">${esc(d.judul)} — ${esc(d.penulis)}</div>
+                    <div>${esc(d.lokasi_rak || '-')} • Kondisi: ${esc(d.kondisi)} • Status: ${esc(d.status.replace('_', ' '))}</div>
+                    ${d.pesan ? '<div class="text-danger small mt-1">' + esc(d.pesan) + '</div>' : ''}`;
+                input.setCustomValidity(d.bisa_dipinjam ? '' : 'Eksemplar ini tidak bisa dipinjam');
+            }
+        } catch (err) {
+            input.setCustomValidity('Kode eksemplar gagal dicek, coba tekan Cek lagi');
         }
-        box.classList.add(d.bisa_dipinjam ? 'ok' : 'gagal');
-        box.innerHTML = `<div class="fw-bold">${esc(d.judul)} — ${esc(d.penulis)}</div>
-            <div>${esc(d.lokasi_rak || '-')} • Kondisi: ${esc(d.kondisi)} • Status: ${esc(d.status.replace('_', ' '))}</div>
-            ${d.pesan ? '<div class="text-danger small mt-1">' + esc(d.pesan) + '</div>' : ''}`;
+        perbaruiTombol();
     }
     $('btn-cek').addEventListener('click', cekEksemplar);
     $('kode_eksemplar').addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); cekEksemplar(); }
     });
+    // Kode diubah setelah dicek: wajib cek ulang
+    $('kode_eksemplar').addEventListener('input', e => {
+        $('info-eksemplar').classList.add('d-none');
+        e.target.setCustomValidity(e.target.value.trim() ? 'Kode eksemplar belum dicek, tekan Cek atau Enter' : '');
+    });
+
+    if ($('id_user').value) muatAnggota();
     if ($('kode_eksemplar').value) cekEksemplar();
+    perbaruiTombol();
 })();
 </script>
 @endpush

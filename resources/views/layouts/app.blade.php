@@ -50,6 +50,9 @@
         </div>
         <div class="offcanvas-body d-flex flex-column p-3">
             @if($u->isAdmin())
+                <a href="{{ route('admin.peminjaman.create') }}" class="btn btn-primary btn-sidebar">
+                    <i class="bi bi-plus-lg"></i> <span>Tambah Peminjaman</span>
+                </a>
                 <div class="menu-label">Menu Utama</div>
                 @include('partials.menu-item', ['route' => 'admin.dashboard', 'aktif' => 'admin.dashboard', 'ikon' => 'grid-1x2', 'label' => 'Dashboard'])
                 @php($dataBukuAktif = request()->routeIs('admin.kategori.*', 'admin.buku.*', 'admin.eksemplar.*'))
@@ -64,7 +67,6 @@
                 @include('partials.menu-item', ['route' => 'katalog.index', 'aktif' => 'katalog.*', 'ikon' => 'search', 'label' => 'Katalog Buku'])
                 <div class="menu-label mt-2">Pengguna</div>
                 @include('partials.menu-item', ['route' => 'admin.member.index', 'aktif' => 'admin.member.*', 'ikon' => 'people', 'label' => 'Manajemen Member'])
-                <a href="{{ route('admin.peminjaman.create') }}" class="btn btn-primary w-100 mt-3"><i class="bi bi-plus-lg me-1"></i> Tambah Peminjaman</a>
             @else
                 <div class="menu-label">Menu</div>
                 @include('partials.menu-item', ['route' => 'pinjaman-saya.index', 'aktif' => 'pinjaman-saya.*', 'ikon' => 'bookmark-check', 'label' => 'Pinjaman Saya'])
@@ -115,7 +117,7 @@
 <script src="{{ asset('vendor/flatpickr/flatpickr.min.js') }}"></script>
 <script src="{{ asset('vendor/flatpickr/id.js') }}"></script>
 <script src="{{ asset('vendor/tom-select/tom-select.complete.min.js') }}"></script>
-<script src="{{ asset('js/app.js') }}?v=4"></script>
+<script src="{{ asset('js/app.js') }}?v=5"></script>
 @stack('scripts')
 </body>
 </html>

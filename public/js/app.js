@@ -160,7 +160,7 @@
             const r = await fetch(u, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } });
             if (!r.ok) throw new Error(r.status);
             isi.innerHTML = await r.text();
-            pasangTanggal(isi); pasangSelect(isi);
+            pasangTanggal(isi); pasangSelect(isi); pasangKunciSimpan(isi);
             const pertama = isi.querySelector('.is-invalid, input:not([type=hidden]):not([readonly]), select, textarea');
             if (pertama) setTimeout(() => pertama.focus(), 200);
         } catch (err) {
@@ -174,6 +174,70 @@
         e.preventDefault();
         bukaModal(a.dataset.modalUrl, a.dataset.modalUkuran);
     });
+
+    /* ---------- Tombol Simpan terkunci sampai form lengkap ----------
+       Pakai: tambahkan atribut data-kunci-simpan pada <form>.
+       Syarat diambil dari atribut input: required, type="email", min, max, minlength, pattern,
+       data-pesan (pesan untuk pattern), data-maks-mb (ukuran file maksimal). */
+    function namaKolom(el) {
+        const label = (el.id && el.form.querySelector('label[for="' + el.id + '"]'))
+            || el.closest('.mb-3, .mb-1, [class*="col-"]')?.querySelector('.form-label');
+        return label ? label.textContent.replace(/\(.*?\)/g, '').trim() : el.name;
+    }
+    function pesanKolom(el) {
+        const v = el.validity, nama = namaKolom(el);
+        if (v.valueMissing) return nama + ' wajib diisi';
+        if (v.customError) return el.validationMessage;
+        if (v.typeMismatch) return nama + ' formatnya belum benar';
+        if (v.patternMismatch) return el.dataset.pesan || nama + ' formatnya belum benar';
+        if (v.tooShort) return nama + ' minimal ' + el.minLength + ' karakter';
+        if (v.rangeUnderflow) return nama + ' minimal ' + el.min;
+        if (v.rangeOverflow) return nama + ' maksimal ' + el.max;
+        if (v.badInput || v.stepMismatch) return nama + ' harus berupa angka bulat';
+        return nama + ' belum benar';
+    }
+    function tombolSimpan(form) {
+        return form.querySelector('.form-actions button:not([type="button"])');
+    }
+    function cekKunciSimpan(form) {
+        const tombol = tombolSimpan(form);
+        if (!tombol) return;
+        const sandi = form.querySelector('[name="password"]');
+        const ulang = form.querySelector('[name="password_confirmation"]');
+        if (sandi && ulang) ulang.setCustomValidity(sandi.value !== ulang.value ? 'Ulangi kata sandi belum sama' : '');
+        form.querySelectorAll('input[type="file"][data-maks-mb]').forEach(f => {
+            const terlalu = [...f.files].some(x => x.size > f.dataset.maksMb * 1024 * 1024);
+            f.setCustomValidity(terlalu ? namaKolom(f) + ' maksimal ' + f.dataset.maksMb + ' MB' : '');
+        });
+        const kurang = [...form.elements]
+            .filter(el => el.willValidate && !el.checkValidity())
+            .map(pesanKolom);
+        tombol.disabled = kurang.length > 0;
+        let info = form.querySelector('.syarat-simpan');
+        if (!info) {
+            info = document.createElement('div');
+            info.className = 'syarat-simpan small text-muted mt-3';
+            form.querySelector('.form-actions').before(info);
+        }
+        info.innerHTML = kurang.length
+            ? '<i class="bi bi-info-circle me-1"></i> Belum bisa disimpan: ' + kurang.map(esc).join(', ') + '.'
+            : '';
+    }
+    function pasangKunciSimpan(root) {
+        root.querySelectorAll('form[data-kunci-simpan]').forEach(cekKunciSimpan);
+    }
+    PB.cekKunciSimpan = cekKunciSimpan;
+    ['input', 'change'].forEach(jenis => document.addEventListener(jenis, e => {
+        const f = e.target.closest?.('form[data-kunci-simpan]');
+        if (f) cekKunciSimpan(f);
+    }));
+    document.addEventListener('submit', e => {
+        const f = e.target.closest('form[data-kunci-simpan]');
+        if (!f) return;
+        cekKunciSimpan(f);
+        const tombol = tombolSimpan(f);
+        if (tombol && tombol.disabled) e.preventDefault();
+    }, true);
 
     /* ---------- Filter langsung (tanpa reload halaman) ----------
        Mengetik di kolom cari -> hasil diperbarui otomatis (jeda 400 ms).
@@ -261,5 +325,6 @@
 
     pasangTanggal(document);
     pasangSelect(document);
+    pasangKunciSimpan(document);
     if (window.PB_BUKA_MODAL) bukaModal(window.PB_BUKA_MODAL.url, window.PB_BUKA_MODAL.ukuran);
 })();

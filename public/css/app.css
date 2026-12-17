@@ -75,6 +75,9 @@ a.menu-link:hover { background: var(--tema-muda); color: var(--tema-gelap); }
 .submenu a.active::before { background: var(--tema); }
 .sidebar .offcanvas-body { min-height: 100%; }
 .sidebar-footer { font-size: .75rem; color: #9CA3AF; border-top: 1px solid var(--garis); padding: 1rem .9rem 0; margin-top: 1rem; }
+.btn-sidebar { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; padding: .7rem .9rem; border-radius: 12px; margin: .5rem 0 .25rem; white-space: nowrap; }
+.btn-sidebar span { overflow: hidden; text-overflow: ellipsis; }
+.btn-sidebar i { font-size: 1.1rem; }
 
 .konten { min-width: 0; }
 

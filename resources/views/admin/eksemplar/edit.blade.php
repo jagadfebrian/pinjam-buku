@@ -6,12 +6,12 @@
         <div><div class="small text-muted">Judul buku</div><div class="fw-semibold">{{ $eksemplar->buku->judul }}</div></div>
         @include('partials.badge-eksemplar', ['e' => $eksemplar])
     </div>
-    <form method="POST" action="{{ route('admin.eksemplar.update', $eksemplar) }}">
+    <form method="POST" action="{{ route('admin.eksemplar.update', $eksemplar) }}" data-kunci-simpan>
         @csrf @method('PUT')
         <div class="row g-3">
             <div class="col-md-6">
                 <label class="form-label wajib">Kode Eksemplar</label>
-                <input type="text" name="kode_eksemplar" value="{{ old('kode_eksemplar', $eksemplar->kode_eksemplar) }}" maxlength="30" class="form-control @error('kode_eksemplar') is-invalid @enderror" required>
+                <input type="text" name="kode_eksemplar" value="{{ old('kode_eksemplar', $eksemplar->kode_eksemplar) }}" maxlength="30" pattern="[A-Za-z0-9\-]+" data-pesan="Kode Eksemplar hanya boleh huruf, angka, dan tanda hubung" class="form-control @error('kode_eksemplar') is-invalid @enderror" required>
                 @error('kode_eksemplar')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
@@ -21,7 +21,7 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label wajib">Kondisi</label>
-                <select name="kondisi" class="form-select">
+                <select name="kondisi" class="form-select" required>
                     @foreach(\App\Models\Eksemplar::KONDISI as $k)
                         <option value="{{ $k }}" @selected(old('kondisi', $eksemplar->kondisi) === $k)>{{ ucfirst($k) }}</option>
                     @endforeach
