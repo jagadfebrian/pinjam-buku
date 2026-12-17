@@ -1,0 +1,61 @@
+<?php
+
+return [
+    'after_or_equal' => ':Attribute harus tanggal setelah atau sama dengan :date.',
+    'before_or_equal' => ':Attribute tidak boleh melewati :date.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'date' => ':Attribute bukan tanggal yang valid.',
+    'email' => ':Attribute harus alamat email yang valid.',
+    'exists' => ':Attribute yang dipilih tidak valid.',
+    'image' => ':Attribute harus berupa gambar.',
+    'in' => ':Attribute yang dipilih tidak valid.',
+    'integer' => ':Attribute harus berupa angka bulat.',
+    'max' => [
+        'file' => ':Attribute maksimal :max kilobyte.',
+        'numeric' => ':Attribute maksimal :max.',
+        'string' => ':Attribute maksimal :max karakter.',
+    ],
+    'mimes' => ':Attribute harus berupa file: :values.',
+    'min' => [
+        'numeric' => ':Attribute minimal :min.',
+        'string' => ':Attribute minimal :min karakter.',
+    ],
+    'numeric' => ':Attribute harus berupa angka.',
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':Attribute wajib diisi.',
+    'string' => ':Attribute harus berupa teks.',
+    'unique' => ':Attribute sudah dipakai.',
+    'password' => [
+        'min' => ':Attribute minimal :min karakter.',
+    ],
+
+    'custom' => [
+        'tanggal_pinjam' => ['before_or_equal' => 'Tanggal pinjam tidak boleh melebihi hari ini.'],
+    ],
+
+    'attributes' => [
+        'name' => 'nama',
+        'email' => 'email',
+        'password' => 'kata sandi',
+        'role' => 'peran',
+        'nama_kategori' => 'nama kategori',
+        'kode_klasifikasi' => 'kode klasifikasi',
+        'id_kategori' => 'kategori',
+        'isbn' => 'ISBN',
+        'judul' => 'judul',
+        'penulis' => 'penulis',
+        'penerbit' => 'penerbit',
+        'tahun_terbit' => 'tahun terbit',
+        'deskripsi' => 'deskripsi',
+        'gambar' => 'sampul',
+        'id_buku' => 'judul buku',
+        'jumlah' => 'jumlah eksemplar',
+        'kode_eksemplar' => 'kode eksemplar',
+        'lokasi_rak' => 'lokasi rak',
+        'kondisi' => 'kondisi',
+        'id_user' => 'anggota',
+        'tanggal_pinjam' => 'tanggal pinjam',
+        'dari' => 'tanggal dari',
+        'sampai' => 'tanggal sampai',
+    ],
+];
